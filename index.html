@@ -176,7 +176,7 @@ dialog .hd{position:sticky;top:0;background:var(--bg);padding:12px 16px 4px;z-in
 .bs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;font-size:15px;color:var(--mut)}.bs b{color:var(--ink)}.bs span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:8px}.fb .ico{background:var(--card)}.fb select{background-color:var(--card);padding-right:36px;background-position:right 10px center;font-weight:600;font-size:16px}
 .az{padding:18px 0 4px;color:var(--mut);border-bottom:1px solid var(--line);scroll-margin-top:8px}.lv{text-align:right;flex:none}
-#el{padding-right:16px}#abc{position:fixed;right:0;top:50%;transform:translateY(-54%);z-index:4;padding:6px 5px 6px 8px;touch-action:none;color:var(--pri);font-weight:700;font-size:12px;line-height:17px;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}#abc i{display:block;font-style:normal}
+#el{padding-right:16px;position:relative}.abw{position:absolute;right:-16px;bottom:0;pointer-events:none}#abc{position:sticky;top:calc(12px + var(--st,0px));pointer-events:auto;z-index:4;padding:0 5px 0 8px;touch-action:none;color:var(--pri);font-weight:700;font-size:12px;line-height:17px;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}#abc i{display:block;font-style:normal}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border-radius:12px;padding:3px}.seg button{text-align:center;border-radius:9px;font-size:15px;font-weight:600;color:var(--mut)}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .cm{padding-top:12px}.cm .row{margin-bottom:6px}.wd{position:sticky;top:60px;background:var(--bg);z-index:1}
 #mini{background:var(--fire);color:#fff;width:100%;min-height:54px;text-align:center;line-height:1.25;font-size:15px}#mini b{display:block;font-size:17px}
@@ -226,6 +226,8 @@ dialog:has(.seg){height:88%}
 .wkd button{gap:8px;padding:0;border-radius:10px;font-size:14px;line-height:1}.wkd button svg{width:34px;height:34px;stroke:none;fill:#393941}
 .wkd .p svg{fill:none;stroke:var(--pri);stroke-width:1.7}
 .wkd button span{padding:5px 9px;border-radius:10px}.wkd .y{color:#fff}.wkd .now{background:none;color:#fff}.wkd .now span{background:var(--pri);color:#111;font-weight:700}
+.hero h1.wt{font-size:clamp(24px,8.2vw,32px);line-height:1.1;white-space:nowrap}
+@media (max-width:359px){.hero .row>h1.g{font-size:40px}}
 /* iPhone: tot aan de schermranden */
 html{background:var(--bg);-webkit-text-size-adjust:100%}body{min-height:100vh;overscroll-behavior-y:none;touch-action:manipulation}
 #main .hero{padding-top:calc(16px + var(--st))}#main{padding-bottom:calc(100px + var(--sb))}body.mini #main{padding-bottom:calc(160px + var(--sb))}
@@ -469,13 +471,13 @@ const fmtS=(m,v)=>m==='kg'?nf(v)+' kg':m==='assist'?'−'+nf(-v)+' kg':m==='tijd
 /* oefeningen: F.e is het tabblad, F.p de keuzelijst tijdens een training */
 const F={e:{q:'',p:'',s:'',o:'az',n:999},p:{q:'',p:'',s:'',o:'vaak',n:60}};
 const fBar=k=>{const f=F[k];return `<input id="${k}q" data-q="${k}" type="search" placeholder="Zoek op naam of spier" aria-label="Zoek oefening" value="${esc(f.q)}"><div class="fb"><select id="${k}part" data-fp="${k}" aria-label="Lichaamsdeel"><option value="">Lichaamsdeel</option>${PARTS.map(p=>`<option ${p===f.p?'selected':''}>${p}</option>`).join('')}</select><select id="${k}mus" data-fs="${k}" aria-label="Spier"><option value="">Spier</option>${[...new Set(EX.flatMap(e=>e.pm))].sort((a,b)=>a.localeCompare(b,'nl')).map(x=>`<option ${x===f.s?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="ico" data-a="fo" data-k="${k}" aria-label="Sortering: ${f.o==='az'?'alfabetisch':'vaakst gedaan'}. Tik om te wisselen">${ic('M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4')}</button></div><div id="${k}l"></div>`};
-V_.oefeningen=()=>hd('Oefeningen','<button class="lnk" data-a="xnew">Nieuw</button>')+`<div class="w stack" style="padding-top:12px">${fBar('e')}</div>`;
+V_.oefeningen=()=>`<div class="hero"><div class="w row"><h1 class="g">Oefeningen</h1><button class="pill" data-a="xnew" aria-label="Nieuwe oefening">${ic(I.plus)}Nieuw</button></div></div><div class="w stack" style="padding-top:12px">${fBar('e')}</div>`;
 let std=false;
 V_.planning=()=>{
   const t=today(),any=[...S.templates.values()].some(x=>x.days?.length);
   if(std){const n=DG.filter((_,i)=>[...S.templates.values()].some(x=>x.days?.includes(i))).length;
     return `<div class="hero"><div class="w row"><button class="ico" data-a="std" aria-label="Terug">${ic(I.l)}</button><div class="g"><h1 style="font-size:40px">Standaardweek</h1><p class="mut">${n?plur(n,'trainingsdag','trainingsdagen')+', herhaalt elke week':'Tik op een dag en kies je templates'}</p></div></div></div><div class="w" style="padding-top:8px">${DL.map((x,i)=>{const ts=[...S.templates].filter(([,q])=>q.days?.includes(i));return `<button class="sd" data-a="sday" data-i="${i}"><strong>${x}</strong><span class="stack">${ts.map(([,q])=>`<span>${dot(q.gid)} ${esc(q.name)}</span>`).join('')||'<span class="mut">Rustdag</span>'}</span>${ic(I.plus)}</button>`}).join('')}<button class="btn full" style="margin-top:18px" data-a="std">Klaar</button></div>`}
-  let h=`<div class="hero"><div class="w row"><button class="ico" data-a="wk" data-n="-7" aria-label="Vorige week">${ic(I.l)}</button><div class="g" style="text-align:center"><h1>${wk===mon(t)?'Deze week':wk===add(mon(t),7)?'Volgende week':'Week van '+esc(fd(wk,{day:'numeric',month:'short'}))}</h1><p class="mut">${esc(fd(wk,{day:'numeric',month:'long'}))} t/m ${esc(fd(add(wk,6),{day:'numeric',month:'long'}))}</p></div><button class="ico" data-a="wk" data-n="7" aria-label="Volgende week">${ic(I.r)}</button></div></div><div class="w" style="padding-top:12px">${any?'':'<button class="btn full" data-a="std" data-on="1">Stel je standaardweek in</button>'}`;
+  let h=`<div class="hero"><div class="w row"><button class="ico" data-a="wk" data-n="-7" aria-label="Vorige week">${ic(I.l)}</button><div class="g" style="text-align:center"><h1 class="wt">${wk===mon(t)?'Deze week':wk===add(mon(t),7)?'Volgende week':'Week van '+esc(fd(wk,{day:'numeric',month:'short'}))}</h1><p class="mut">${esc(fd(wk,{day:'numeric',month:'long'}))} t/m ${esc(fd(add(wk,6),{day:'numeric',month:'long'}))}</p></div><button class="ico" data-a="wk" data-n="7" aria-label="Volgende week">${ic(I.r)}</button></div></div><div class="w" style="padding-top:12px">${any?'':'<button class="btn full" data-a="std" data-on="1">Stel je standaardweek in</button>'}`;
   for(let i=0;i<7;i++){const d=add(wk,i),ws=calc().by.get(d)||[],c=ws.map(w=>`<button class="item done" data-a="view" data-id="${esc(w.id)}">${dot(w.gid)}<span class="g"><h3>${esc(w.name)}</h3><span class="mut">Gedaan</span></span></button>`).join('')+open1(d).map(p=>pRow(p,d)).join('')+moved(d).map(mRow).join('');
     h+=`<div class="plan"><div class="d ${d===t?'now':''}">${DG[i]}<b>${pd(d).getDate()}</b></div><div class="stack">${c||'<span class="mut">Rust</span>'}</div>${d>=t?`<button class="ico" data-a="padd" data-d="${d}" aria-label="Plan iets op ${DL[i]}">${ic(I.plus)}</button>`:'<span></span>'}</div>`}
   return h+`<p class="mut" style="padding-top:14px">Lukt een dag niet? Tik op de training en verplaats hem, met de reden erbij.</p></div>`};
@@ -498,9 +500,10 @@ const go=v=>{V=v;draw();scrollTo(0,0);try{history.replaceState(null,'','#'+v)}ca
 
 /* vensters */
 const sh=$('sh');
-function sheet(t,h){const to=$('toast'),inS=sh.contains(to);document.body.append(to);sh.innerHTML=`<div class="hd row"><h2 class="g">${esc(t)}</h2><button class="ico" data-a="shx" aria-label="Sluiten">${ic(I.x)}</button></div><div class="in">${h}</div>`;if(!sh.open)sh.showModal();if(inS)sh.append(to);sh.scrollTop=0}
+let shB=null;function sheet(t,h){shB=null;const to=$('toast'),inS=sh.contains(to);document.body.append(to);sh.innerHTML=`<div class="hd row"><h2 class="g">${esc(t)}</h2><button class="ico" data-a="shx" aria-label="Sluiten">${ic(I.x)}</button></div><div class="in">${h}</div>`;if(!sh.open)sh.showModal();if(inS)sh.append(to);sh.scrollTop=0}
 const shx=()=>sh.open&&sh.close();
-sh.addEventListener('click',e=>{if(e.target===sh)shx()});
+sh.addEventListener('click',e=>{if(e.target===sh)shB?shB():shx()});
+sh.addEventListener('cancel',e=>{if(shB){e.preventDefault();shB()}});
 let tT;function toast(m,b){const t=$('toast');t.textContent=m;if(b){const x=document.createElement('button');x.textContent=b[0];x.onclick=()=>{t.hidden=true;b[1]()};t.append(x)}(sh.open?sh:document.body).append(t);t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>t.hidden=true,b?7000:3500)}
 sh.addEventListener('close',()=>document.body.append($('toast')));
 
@@ -561,7 +564,10 @@ function xList(k){
   const q=norm(f.q).split(' ').filter(Boolean),tx=x=>norm(x.n+' '+x.p+' '+(infOf(x.n)?.pm||[]).join(' ')),L=[...m.values()].filter(x=>(!f.p||x.p===f.p)&&(!f.s||infOf(x.n)?.pm.includes(f.s))&&(t=>q.every(w=>t.includes(w)))(tx(x))).sort((a,b)=>(q.length?norm(b.n).startsWith(q[0])-norm(a.n).startsWith(q[0]):0)||(f.o==='az'&&!q.length?0:freq(a,b))||az(a,b));
   const nw=f.q.trim()&&![...m.keys()].some(n=>n.toLowerCase()===f.q.trim().toLowerCase()),abc=f.o==='az'&&!q.length;let c='';const ls=[];
   el.innerHTML=`<p class="mut">${plur(L.length,'oefening','oefeningen')}, ${q.length?'beste treffer eerst':abc?'op alfabet':'vaakst gedaan eerst'}</p>`+L.slice(0,f.n).map(x=>{const v=h.get(x.n),l=v?.at(-1),i=infOf(x.n);let t='';if(abc){const a=x.n[0].toUpperCase();if(a!==c){c=a;ls.push(a);t=`<h2 class="az" id="${k}-${esc(a)}">${esc(a)}</h2>`}}
-    return t+`<div class="li"><button class="g row" ${k==='p'?`data-a="pex1" data-m="${esc(l?.m||x.m)}"`:'data-a="xd"'} data-n="${esc(x.n)}">${thumb(x.n)}<span class="g"><h3>${esc(x.n)}</h3><span class="mut">${esc(i?.pm.length?i.pm.slice(0,3).join(', '):x.p)}</span></span>${l?`<span class="mut lv">${esc(st(l.m,l.top))}<br>${v.length}× gedaan</span>`:''}</button>${k==='p'&&(i||v)?`<button class="ico" data-a="inf" data-n="${esc(x.n)}" data-b="pick" aria-label="Uitleg over ${esc(x.n)}">${ic(INFO)}</button>`:''}</div>`}).join('')+(L.length>f.n?`<button class="btn s full" style="margin-top:12px" data-a="pmore">Toon meer</button>`:'')+(nw?`<button class="btn s full" style="margin-top:14px" data-a="xnew" data-q="${esc(f.q.trim())}">Maak "${esc(f.q.trim())}" aan</button>`:'')+(k==='e'&&ls.length>5?`<div id="abc" aria-hidden="true">${ls.map(a=>`<i data-l="${esc(a)}">${esc(a)}</i>`).join('')}</div>`:'')}
+    return t+`<div class="li"><button class="g row" ${k==='p'?`data-a="pex1" data-m="${esc(l?.m||x.m)}"`:'data-a="xd"'} data-n="${esc(x.n)}">${thumb(x.n)}<span class="g"><h3>${esc(x.n)}</h3><span class="mut">${esc(i?.pm.length?i.pm.slice(0,3).join(', '):x.p)}</span></span>${l?`<span class="mut lv">${esc(st(l.m,l.top))}<br>${v.length}× gedaan</span>`:''}</button>${k==='p'&&(i||v)?`<button class="ico" data-a="inf" data-n="${esc(x.n)}" data-b="pick" aria-label="Uitleg over ${esc(x.n)}">${ic(INFO)}</button>`:''}</div>`}).join('')+(L.length>f.n?`<button class="btn s full" style="margin-top:12px" data-a="pmore">Toon meer</button>`:'')+(nw?`<button class="btn s full" style="margin-top:14px" data-a="xnew" data-q="${esc(f.q.trim())}">Maak "${esc(f.q.trim())}" aan</button>`:'')+(k==='e'&&ls.length>5?`<div class="abw"><div id="abc" aria-hidden="true">${ls.map(a=>`<i data-l="${esc(a)}">${esc(a)}</i>`).join('')}</div></div>`:'');if(k==='e')abcFit()}
+/* letterbalk: begint bij de eerste letter van de lijst en past boven de menubalk */
+function abcFit(){const b=$('abc'),z=$('el')?.querySelector('.az');if(!b||!z)return;const top=z.getBoundingClientRect().top+scrollY,end=Math.min(...['tabs','mini'].map(i=>$(i)).filter(e=>e&&e.offsetHeight).map(e=>e.getBoundingClientRect().top),innerHeight),lh=Math.max(11,Math.min(17,Math.floor((end-top-12)/b.children.length*10)/10));b.parentNode.style.top=z.offsetTop+'px';b.style.top=top+'px';b.style.lineHeight=lh+'px';b.style.fontSize=Math.min(12,lh)+'px'}
+addEventListener('resize',()=>V==='oefeningen'&&abcFit());
 const INFO='M12 11v6M12 7.5h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18';
 /* tekeningen en spierkaart, staan in beelden.json en img/ */
 let B={fig:{},front:[],back:[],mus:{}};
@@ -589,6 +595,7 @@ function xD(){
     c=`<div>${R.map(r=>`<div class="rec"><h3>${r[0]}</h3><b>${esc(r[1])}</b><span class="mut">${esc(fd(r[2],{day:'numeric',month:'short',year:'numeric'}))}</span><span></span></div>`).join('')}</div><p class="mut">${plur(h.length,'keer','keer')} gedaan</p>`}
   const cu=S.cfg.customs.some(x=>x.n===n)&&!h.length&&!X.back;
   sheet(n,`<div class="seg" role="group" aria-label="Weergave">${[['info','Uitleg'],['hist','Historie'],['graf','Grafiek'],['rec','Records']].map(([k,l])=>`<button aria-pressed="${k===tab}" data-a="xt" data-t="${k}">${l}</button>`).join('')}</div>${c}${cu?`<button class="btn bad" data-a="xdel" data-n="${esc(n)}">Oefening verwijderen</button>`:''}${X.back?'<div class="ft"><button class="btn s" data-a="infb">Terug</button></div>':''}`);
+  if(X.back){shB=X.back;sh.querySelector('.hd .ico').dataset.a='infb'}
   if(tab==='graf'&&h.length)line($('ch1'),h.map(p=>({d:p.date,v:p.m==='kg'&&pM!=='e1'?p.heavy:p.sc})))}
 /* kalender als venster, net als in Strong */
 function calS(keepY){
